@@ -788,7 +788,6 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
   }
 
   test_grid_bounds_10_90 <- reference_target_quant_times(L = L, probs = c(0.1, 0.9))
-  test_grid_bounds_20_90 <- reference_target_quant_times(L = L, probs = c(0.2, 0.9))
   grid_start <- min(c(pooled_observed_times, test_grid_bounds_10_90), na.rm = TRUE)
   grid_end <- max(c(pooled_observed_times, test_grid_bounds_10_90), na.rm = TRUE)
   if (grid_end < grid_start) {
@@ -804,12 +803,6 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
     test_grid_10_90_end <- test_grid_10_90_start
   }
   test_grid_10_90 <- seq(test_grid_10_90_start, test_grid_10_90_end, length.out = 50L)
-  test_grid_20_90_start <- test_grid_bounds_20_90[1]
-  test_grid_20_90_end <- test_grid_bounds_20_90[2]
-  if (test_grid_20_90_end < test_grid_20_90_start) {
-    test_grid_20_90_end <- test_grid_20_90_start
-  }
-  test_grid_20_90 <- seq(test_grid_20_90_start, test_grid_20_90_end, length.out = 50L)
   time_grid_target <- seq(min(stime, na.rm = TRUE), max(stime, na.rm = TRUE), length.out = max(as.integer(integration_grid_size), 2L))
   if (length(pooled_observed_times) < 2L) {
     pooled_observed_times <- sort(unique(c(grid_start, grid_end)))
@@ -874,8 +867,6 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
                                    xout = scb_grid, rule = 2, ties = "ordered")$y
   Lambda0_tl_test_grid_10_90 <- stats::approx(cumhaz_tl_curve$time, cumhaz_tl_curve$H0,
                                               xout = test_grid_10_90, rule = 2, ties = "ordered")$y
-  Lambda0_tl_test_grid_20_90 <- stats::approx(cumhaz_tl_curve$time, cumhaz_tl_curve$H0,
-                                              xout = test_grid_20_90, rule = 2, ties = "ordered")$y
 
   cumhaz_os_linearized_curve <- compute_cumhaz_if_curve(gamma_hat_se_base, if_theta_db_by_column_mat, g_funcs, curve_eval_times)
   cumhaz_os_curve <- cumhaz_os_linearized_curve
@@ -885,8 +876,6 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
                                    xout = scb_grid, rule = 2, ties = "ordered")$y
   Lambda0_os_test_grid_10_90 <- stats::approx(cumhaz_os_curve$time, cumhaz_os_curve$H0,
                                               xout = test_grid_10_90, rule = 2, ties = "ordered")$y
-  Lambda0_os_test_grid_20_90 <- stats::approx(cumhaz_os_curve$time, cumhaz_os_curve$H0,
-                                              xout = test_grid_20_90, rule = 2, ties = "ordered")$y
 
   a_pooled_obj <- compute_a_matrix(gamma_hat, g_funcs, curve_eval_times)
   IF_Lambda_hat_pooled <- IF_gamma_hat_mat %*% t(a_pooled_obj$a_mat)
@@ -933,19 +922,15 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
   R_hat_os_quant <- Lambda0_os_quant * risk_os
   R_hat_os_grid <- Lambda0_os_grid * risk_os
   R_hat_os_test_grid_10_90 <- Lambda0_os_test_grid_10_90 * risk_os
-  R_hat_os_test_grid_20_90 <- Lambda0_os_test_grid_20_90 * risk_os
   R_hat_tl_quant <- Lambda0_tl_quant * risk_tl
   R_hat_tl_grid <- Lambda0_tl_grid * risk_tl
   R_hat_tl_test_grid_10_90 <- Lambda0_tl_test_grid_10_90 * risk_tl
-  R_hat_tl_test_grid_20_90 <- Lambda0_tl_test_grid_20_90 * risk_tl
   S_hat_os_quant <- exp(-Lambda0_os_quant * risk_os)
   S_hat_os_grid <- exp(-Lambda0_os_grid * risk_os)
   S_hat_os_test_grid_10_90 <- exp(-Lambda0_os_test_grid_10_90 * risk_os)
-  S_hat_os_test_grid_20_90 <- exp(-Lambda0_os_test_grid_20_90 * risk_os)
   S_hat_tl_quant <- exp(-Lambda0_tl_quant * risk_tl)
   S_hat_tl_grid <- exp(-Lambda0_tl_grid * risk_tl)
   S_hat_tl_test_grid_10_90 <- exp(-Lambda0_tl_test_grid_10_90 * risk_tl)
-  S_hat_tl_test_grid_20_90 <- exp(-Lambda0_tl_test_grid_20_90 * risk_tl)
   IF_beta_x0 <- as.vector(IF_beta_hat_mat %*% x0)
   IF_R_hat_mat <- vapply(seq_along(Lambda0_tl_quant), function(j) {
     risk_tl * (IF_Lambda_hat_mat[, j] + Lambda0_tl_quant[j] * IF_beta_x0)
@@ -1137,7 +1122,6 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
     integration_grid = scb_grid,
     scb_test_grid = test_grid_10_90,
     scb_test_grid_10_90 = test_grid_10_90,
-    scb_test_grid_20_90 = test_grid_20_90,
     a_grid_mat = a_grid_obj$a_mat,
     quant_times = quant_times,
     quant_labels = quant_labels,
@@ -1147,22 +1131,18 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
     Lambda0_tl_grid = Lambda0_tl_grid,
     Lambda0_tl_test_grid = Lambda0_tl_test_grid_10_90,
     Lambda0_tl_test_grid_10_90 = Lambda0_tl_test_grid_10_90,
-    Lambda0_tl_test_grid_20_90 = Lambda0_tl_test_grid_20_90,
     Lambda0_os_quant = Lambda0_os_quant,
     Lambda0_os_grid = Lambda0_os_grid,
     Lambda0_os_test_grid = Lambda0_os_test_grid_10_90,
     Lambda0_os_test_grid_10_90 = Lambda0_os_test_grid_10_90,
-    Lambda0_os_test_grid_20_90 = Lambda0_os_test_grid_20_90,
     Lambda_hat_tl_quant = Lambda0_tl_quant,
     Lambda_hat_tl_grid = Lambda0_tl_grid,
     Lambda_hat_tl_test_grid = Lambda0_tl_test_grid_10_90,
     Lambda_hat_tl_test_grid_10_90 = Lambda0_tl_test_grid_10_90,
-    Lambda_hat_tl_test_grid_20_90 = Lambda0_tl_test_grid_20_90,
     Lambda_hat_os_quant = Lambda0_os_quant,
     Lambda_hat_os_grid = Lambda0_os_grid,
     Lambda_hat_os_test_grid = Lambda0_os_test_grid_10_90,
     Lambda_hat_os_test_grid_10_90 = Lambda0_os_test_grid_10_90,
-    Lambda_hat_os_test_grid_20_90 = Lambda0_os_test_grid_20_90,
     IF_Lambda_hat_mat = IF_Lambda_hat_mat,
     IF_Lambda_hat_grid = IF_Lambda_hat_grid,
     IF_Lambda_os_mat = IF_Lambda_os_mat,
@@ -1183,22 +1163,18 @@ compute_plugin_inference <- function(target, source, beta_hat, gamma_hat, g_func
     R_hat_os_grid = R_hat_os_grid,
     R_hat_os_test_grid = R_hat_os_test_grid_10_90,
     R_hat_os_test_grid_10_90 = R_hat_os_test_grid_10_90,
-    R_hat_os_test_grid_20_90 = R_hat_os_test_grid_20_90,
     R_hat_tl_quant = R_hat_tl_quant,
     R_hat_tl_grid = R_hat_tl_grid,
     R_hat_tl_test_grid = R_hat_tl_test_grid_10_90,
     R_hat_tl_test_grid_10_90 = R_hat_tl_test_grid_10_90,
-    R_hat_tl_test_grid_20_90 = R_hat_tl_test_grid_20_90,
     S_hat_os_quant = S_hat_os_quant,
     S_hat_os_grid = S_hat_os_grid,
     S_hat_os_test_grid = S_hat_os_test_grid_10_90,
     S_hat_os_test_grid_10_90 = S_hat_os_test_grid_10_90,
-    S_hat_os_test_grid_20_90 = S_hat_os_test_grid_20_90,
     S_hat_tl_quant = S_hat_tl_quant,
     S_hat_tl_grid = S_hat_tl_grid,
     S_hat_tl_test_grid = S_hat_tl_test_grid_10_90,
     S_hat_tl_test_grid_10_90 = S_hat_tl_test_grid_10_90,
-    S_hat_tl_test_grid_20_90 = S_hat_tl_test_grid_20_90,
     IF_beta_x0 = IF_beta_x0,
     IF_R_hat_mat = IF_R_hat_mat,
     IF_R_hat_grid = IF_R_hat_grid,
@@ -1658,26 +1634,11 @@ build_replication_records <- function(inference, beta_true, design_row, rep_id, 
     test_grid = inference$scb_test_grid_10_90,
     scb_obj = cumh_bootstrap$os$scb
   )
-  scb_record_20_90 <- make_scb_record(
-    parameter_type = "cumh_scb",
-    parameter_name = "scb_t20_t90",
-    truth_grid = inference$scb_test_grid_20_90^2,
-    test_grid = inference$scb_test_grid_20_90,
-    scb_obj = cumh_bootstrap$os$scb
-  )
   scb_record_10_90_os_plugin <- make_scb_record(
     parameter_type = "cumh_scb",
     parameter_name = "scb_t10_t90",
     truth_grid = inference$scb_test_grid_10_90^2,
     test_grid = inference$scb_test_grid_10_90,
-    scb_obj = cumh_bootstrap$os_plugin$scb,
-    variance_estimator = "if_os"
-  )
-  scb_record_20_90_os_plugin <- make_scb_record(
-    parameter_type = "cumh_scb",
-    parameter_name = "scb_t20_t90",
-    truth_grid = inference$scb_test_grid_20_90^2,
-    test_grid = inference$scb_test_grid_20_90,
     scb_obj = cumh_bootstrap$os_plugin$scb,
     variance_estimator = "if_os"
   )
@@ -1772,26 +1733,11 @@ build_replication_records <- function(inference, beta_true, design_row, rep_id, 
     test_grid = inference$scb_test_grid_10_90,
     scb_obj = survival_bootstrap$os$scb
   )
-  survival_scb_record_20_90 <- make_scb_record(
-    parameter_type = "survival_scb",
-    parameter_name = "scb_t20_t90",
-    truth_grid = exp(-(inference$scb_test_grid_20_90^2) * risk_true),
-    test_grid = inference$scb_test_grid_20_90,
-    scb_obj = survival_bootstrap$os$scb
-  )
   survival_scb_record_10_90_os_plugin <- make_scb_record(
     parameter_type = "survival_scb",
     parameter_name = "scb_t10_t90",
     truth_grid = exp(-(inference$scb_test_grid_10_90^2) * risk_true),
     test_grid = inference$scb_test_grid_10_90,
-    scb_obj = survival_bootstrap$os_plugin$scb,
-    variance_estimator = "if_os"
-  )
-  survival_scb_record_20_90_os_plugin <- make_scb_record(
-    parameter_type = "survival_scb",
-    parameter_name = "scb_t20_t90",
-    truth_grid = exp(-(inference$scb_test_grid_20_90^2) * risk_true),
-    test_grid = inference$scb_test_grid_20_90,
     scb_obj = survival_bootstrap$os_plugin$scb,
     variance_estimator = "if_os"
   )
@@ -1805,17 +1751,13 @@ build_replication_records <- function(inference, beta_true, design_row, rep_id, 
     lambda_records_plugin_omega_zero_os,
     lambda_records_boot,
     scb_record_10_90,
-    scb_record_20_90,
     scb_record_10_90_os_plugin,
-    scb_record_20_90_os_plugin,
     survival_pointwise_records_omega,
     survival_pointwise_records_omega_zero,
     survival_pointwise_records_omega_os,
     survival_pointwise_records_omega_zero_os,
     survival_scb_record_10_90,
-    survival_scb_record_20_90,
-    survival_scb_record_10_90_os_plugin,
-    survival_scb_record_20_90_os_plugin
+    survival_scb_record_10_90_os_plugin
   )
 }
 
@@ -2075,23 +2017,6 @@ run_sievetl_plugin_coverage_study <- function(nsim = 100,
         inference$scb_upper_os_10_90 - inference$scb_lower_os_10_90,
         na.rm = TRUE
       )
-      lambda_truth_grid_20_90 <- inference$scb_test_grid_20_90^2
-      inference$scb_lower_os_20_90 <- stats::approx(
-        inference$integration_grid, cumh_bootstrap$os$scb$lower,
-        xout = inference$scb_test_grid_20_90, rule = 2, ties = "ordered"
-      )$y
-      inference$scb_upper_os_20_90 <- stats::approx(
-        inference$integration_grid, cumh_bootstrap$os$scb$upper,
-        xout = inference$scb_test_grid_20_90, rule = 2, ties = "ordered"
-      )$y
-      inference$scb_cover_os_20_90 <- as.numeric(all(
-        lambda_truth_grid_20_90 >= inference$scb_lower_os_20_90 &
-          lambda_truth_grid_20_90 <= inference$scb_upper_os_20_90
-      ))
-      inference$scb_width_os_mean_20_90 <- mean(
-        inference$scb_upper_os_20_90 - inference$scb_lower_os_20_90,
-        na.rm = TRUE
-      )
       inference$scb_cover_os <- inference$scb_cover_os_10_90
       inference$scb_width_os_mean <- inference$scb_width_os_mean_10_90
       survival_truth <- exp(-(inference$quant_times^2) * exp(sum(sim_data$beta_true * x0)))
@@ -2116,23 +2041,6 @@ run_sievetl_plugin_coverage_study <- function(nsim = 100,
       ))
       inference$survival_scb_width_os_mean_10_90 <- mean(
         inference$survival_scb_upper_os_10_90 - inference$survival_scb_lower_os_10_90,
-        na.rm = TRUE
-      )
-      survival_truth_grid_20_90 <- exp(-(inference$scb_test_grid_20_90^2) * exp(sum(sim_data$beta_true * x0)))
-      inference$survival_scb_lower_os_20_90 <- stats::approx(
-        inference$integration_grid, survival_bootstrap$os$scb$lower,
-        xout = inference$scb_test_grid_20_90, rule = 2, ties = "ordered"
-      )$y
-      inference$survival_scb_upper_os_20_90 <- stats::approx(
-        inference$integration_grid, survival_bootstrap$os$scb$upper,
-        xout = inference$scb_test_grid_20_90, rule = 2, ties = "ordered"
-      )$y
-      inference$survival_scb_cover_os_20_90 <- as.numeric(all(
-        survival_truth_grid_20_90 >= inference$survival_scb_lower_os_20_90 &
-          survival_truth_grid_20_90 <= inference$survival_scb_upper_os_20_90
-      ))
-      inference$survival_scb_width_os_mean_20_90 <- mean(
-        inference$survival_scb_upper_os_20_90 - inference$survival_scb_lower_os_20_90,
         na.rm = TRUE
       )
       inference$survival_scb_cover_os <- inference$survival_scb_cover_os_10_90
