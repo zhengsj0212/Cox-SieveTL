@@ -10,13 +10,6 @@ The code here keeps only the main simulation pipeline for the SieveTL method. It
 - run the final coverage / inference jobs
 - save raw `.rds` outputs
 
-This folder does **not** contain:
-- comparison methods
-- plotting code
-- summary CSV generation
-- LaTeX table generation
-- filtered postprocessing
-
 ## Workflow Overview
 
 Run the code in this order:
@@ -205,7 +198,6 @@ This workflow produces three types of outputs.
 
 ## Notes
 
-- This folder is focused on raw method outputs rather than postprocessing.
 - The scripts assume a Hoffman2-style batch environment.
 - The final kept workflow is:
   1. stage-1 pilot

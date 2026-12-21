@@ -1296,10 +1296,6 @@ run_one_setting <- function(beta2, kappa, c1, L, covariate_shift, seed_id) {
   gamma_os_plugin <- gamma_os
   beta_os_plugin <- beta_os
 
-  # TODO: add standard-error / covariance estimation for the transfer inverse-Hessian
-  # debiased estimator only after the theory is finalized. The retired plugin-IF
-  # variance formulas are intentionally not reused here.
-
   pooled_observed_times <- sort(unique(pooled_stime[is.finite(pooled_stime)]))
   if (length(pooled_observed_times) < 2) {
     pooled_observed_times <- sort(unique(c(bkn[1], bkn[2])))
